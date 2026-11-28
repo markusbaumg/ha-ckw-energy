@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Copy the integration to a Home Assistant OS instance over SSH.
+#
+#   bin/deploy                    # root@homeassistant.local
+#   HA_HOST=root@192.0.2.10 bin/deploy
+#
+# Needs the "Terminal & SSH" add-on (or any SSH access that sees the
+# configuration directory as /homeassistant). The remote copy of
+# custom_components/ckw_energy is replaced wholesale. Home Assistant is NOT
+# restarted; the command to do so is printed at the end.
+set -euo pipefail
+
+HA_HOST="${HA_HOST:-root@homeassistant.local}"
+REMOTE_DIR="${HA_CONFIG_DIR:-/homeassistant}/custom_components"
+NAME="ckw_energy"
+
+cd "$(dirname "$0")/.."
+
+if [[ ! -f "custom_components/${NAME}/manifest.json" ]]; then
+  echo "custom_components/${NAME}/manifest.json not found" >&2
+  exit 1
+fi
+
+echo "Deploying custom_components/${NAME} to ${HA_HOST}:${REMOTE_DIR}/${NAME}"
+
+# Unpack next to the live copy, then swap, so a broken transfer never leaves a
+# half-written integration behind.
+COPYFILE_DISABLE=1 tar -C custom_components \
+  --exclude '__pycache__' --exclude '*.pyc' --exclude '.DS_Store' \
+  -czf - "${NAME}" |
+  ssh "${HA_HOST}" "set -e
+    mkdir -p '${REMOTE_DIR}'
+    rm -rf '${REMOTE_DIR}/.${NAME}.new'
+    mkdir '${REMOTE_DIR}/.${NAME}.new'
+    tar -C '${REMOTE_DIR}/.${NAME}.new' -xzf -
+    rm -rf '${REMOTE_DIR}/${NAME}'
+    mv '${REMOTE_DIR}/.${NAME}.new/${NAME}' '${REMOTE_DIR}/${NAME}'
+    rmdir '${REMOTE_DIR}/.${NAME}.new'"
+
+echo "Done. The change is live after a restart:"
+echo "  ssh ${HA_HOST} ha core restart"

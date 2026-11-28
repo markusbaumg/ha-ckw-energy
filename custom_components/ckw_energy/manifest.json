@@ -1,0 +1,14 @@
+{
+  "domain": "ckw_energy",
+  "name": "CKW Energy",
+  "after_dependencies": ["my"],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["auth", "recorder"],
+  "documentation": "https://github.com/markusbaumg/ha-ckw-energy",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/markusbaumg/ha-ckw-energy/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

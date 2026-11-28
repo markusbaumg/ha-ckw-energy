@@ -1,0 +1,74 @@
+[project]
+name = "ha-ckw-energy"
+version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
+description = "Home Assistant custom integration: CKW electricity consumption and cost as long-term statistics"
+# Home Assistant 2026.10.4, which the test plugin installs, needs 3.14.2.
+requires-python = ">=3.14.2"
+# The integration itself has no PyPI requirements; everything below is
+# development tooling only.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    # Pins Home Assistant 2026.10.4. No release for 2026.11 existed when this
+    # was written (checked on PyPI on 2026-11-22). The suite also runs on
+    # Home Assistant 2026.11 with this release when `tests/ha_newer.py` is
+    # loaded first (see the README, Development). Raise the pin when a
+    # release for 2026.11 is published.
+    "pytest-homeassistant-custom-component==0.13.375",
+    { include-group = "lint" },
+]
+# On its own so that the lint job does not have to install Home Assistant.
+# The exact version is in uv.lock.
+lint = [
+    "ruff>=0.14",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+extend-exclude = [".venv", ".venv-*"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",   # pycodestyle, pyflakes
+    "I",             # import order
+    "B",             # bugbear
+    "C4",            # comprehensions
+    "UP",            # pyupgrade
+    "SIM",           # simplifications
+    "PT",            # pytest style
+    "RET",           # return statements
+    "RUF",           # ruff's own
+    "ASYNC",         # blocking calls in async code
+    "S",             # security
+    "G",             # logging format
+    "T20",           # no print
+    "DTZ",           # timezone-aware datetimes
+]
+ignore = [
+    "S101",    # assert is fine in tests and for type narrowing
+    "S311",    # random is used for jitter, not for cryptography
+    "RUF012",  # Home Assistant flow classes use mutable class attributes
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "DTZ001"]
+# Names of config keys, not secrets.
+"custom_components/ckw_energy/const.py" = ["S105"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components", "tests"]
+combine-as-imports = true
+force-sort-within-sections = true

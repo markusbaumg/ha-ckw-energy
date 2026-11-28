@@ -1,0 +1,147 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "CKW Energy",
+        "description": "Wähle, wie sich Home Assistant bei CKW anmeldet. Beide Wege importieren dieselben Daten. Wann welcher Weg passt, steht in der [Dokumentation]({docs_url}).",
+        "menu_options": {
+          "openenergy": "OpenEnergy (offizielle API, benötigt eine Client-ID von CKW)",
+          "portal": "myCKW-Portal-Login (inoffiziell, E-Mail, Passwort und SMS-Code)"
+        }
+      },
+      "openenergy": {
+        "title": "OpenEnergy-Client",
+        "description": "Gib die Client-ID ein, die CKW dir für die OpenEnergy-API ausgestellt hat. Der Client muss die Redirect-URI `{redirect_uri}` erlauben. Nach dem Absenden öffnet sich die CKW-Anmeldeseite im Browser. Details: [Dokumentation]({docs_url}).",
+        "data": {
+          "client_id": "Client-ID",
+          "client_secret": "Client-Secret"
+        },
+        "data_description": {
+          "client_id": "Die Keycloak-Client-ID, die du von CKW erhalten hast.",
+          "client_secret": "Leer lassen, wenn CKW dir einen öffentlichen Client ohne Secret gegeben hat."
+        }
+      },
+      "portal": {
+        "title": "myCKW-Portal-Login",
+        "description": "Gib die E-Mail-Adresse und das Passwort deines myCKW-Kontos ein. Home Assistant meldet sich damit bei CKW an, bewusst langsam (jeder Schritt wartet einige Sekunden). CKW schickt danach einen Code per SMS, den der nächste Schritt abfragt. Das Passwort wird einmal verwendet und nicht gespeichert. Dieser Weg ist inoffiziell; siehe [Dokumentation]({docs_url}).{message}",
+        "data": {
+          "email": "E-Mail-Adresse",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "email": "Die Anmeldung mit Google oder Apple wird nicht unterstützt.",
+          "password": "Wird nicht gespeichert. Wird erneut abgefragt, wenn die Anmeldung endet, etwa einmal im Monat."
+        }
+      },
+      "portal_code": {
+        "title": "Code aus der SMS",
+        "description": "CKW hat das Passwort akzeptiert und sollte einen Code per SMS an die Telefonnummer deines myCKW-Kontos geschickt haben. Gib ihn hier ein. Dieser Schritt konnte vor der ersten echten Anmeldung nicht getestet werden; falls er scheitert, siehe [Dokumentation]({docs_url}).{message}",
+        "data": {
+          "code": "SMS-Code"
+        },
+        "data_description": {
+          "code": "Wird einmal verwendet und nicht gespeichert."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut bei CKW anmelden",
+        "description": "Die Anmeldung von {title} ist abgelaufen. Prüfe die Client-ID und melde dich danach im Browser erneut an.",
+        "data": {
+          "client_id": "Client-ID",
+          "client_secret": "Client-Secret"
+        },
+        "data_description": {
+          "client_id": "Nur ändern, wenn CKW dir eine neue Client-ID ausgestellt hat.",
+          "client_secret": "Leer lassen, um das gespeicherte Secret zu behalten."
+        }
+      },
+      "portal_reauth": {
+        "title": "Erneut bei myCKW anmelden",
+        "description": "Die Anmeldung von {title} ist abgelaufen (CKW beendet sie etwa alle 30 Tage). Gib das Passwort für {email} ein; CKW schickt danach einen neuen Code per SMS.{message}",
+        "data": {
+          "password": "Passwort"
+        },
+        "data_description": {
+          "password": "Wird nicht gespeichert."
+        }
+      },
+      "account_retry": {
+        "title": "Angemeldet, Konto noch nicht gelesen",
+        "description": "Die Anmeldung bei CKW hat funktioniert, aber das Konto konnte nicht gelesen werden. Du musst nichts erneut eingeben: Warte einen Moment und sende dann ab, um die Kontoabfrage noch einmal zu versuchen."
+      }
+    },
+    "error": {
+      "client_id_required": "Gib die Client-ID ein.",
+      "credentials_required": "Gib E-Mail-Adresse und Passwort ein.",
+      "code_required": "Gib den Code aus der SMS ein.",
+      "invalid_auth": "CKW hat die E-Mail-Adresse oder das Passwort nicht akzeptiert.",
+      "invalid_code": "CKW hat den Code nicht akzeptiert.",
+      "login_expired": "Die Anmeldung hat zu lange gedauert und CKW hat sie beendet. Gib das Passwort erneut ein, um neu zu beginnen.",
+      "login_failed": "CKW hat die Anmeldung mit einem Fehler beendet.",
+      "unexpected_page": "CKW hat eine Anmeldeseite gezeigt, die diese Integration nicht kennt; die Anmeldung wurde abgebrochen. Der Name der Seite steht oben in eckigen Klammern.",
+      "cannot_connect": "Die CKW-Anmeldung war nicht erreichbar. Versuche es später erneut.",
+      "account_unreachable": "CKW hat die Kontoabfrage nicht beantwortet. Warte einen Moment und sende dann erneut ab."
+    },
+    "abort": {
+      "already_configured": "Dieses CKW-Konto oder einer seiner Messpunkte ist bereits eingerichtet.",
+      "wrong_account": "Du hast dich mit einem anderen CKW-Konto angemeldet als dem, zu dem dieser Eintrag gehört.",
+      "no_meters": "CKW hat für dieses Konto keinen Stromzähler gemeldet.",
+      "forbidden": "CKW hat die Anfrage abgelehnt (403). Vermutlich ist die Client-ID nicht für die OpenEnergy-API freigeschaltet. Anfragen pausieren für mehrere Stunden.",
+      "invalid_auth": "CKW hat die Anmeldung nicht akzeptiert.",
+      "rate_limited": "Das Anfragekontingent bei CKW ist aufgebraucht. Versuche es später erneut.",
+      "cannot_connect": "Das Konto konnte nicht von CKW gelesen werden. Versuche es später erneut.",
+      "portal_forbidden": "CKW hat die Anfrage abgelehnt (403). Anfragen pausieren für mehrere Stunden; versuche es nicht sofort erneut.",
+      "no_time_zone": "Die Zeitzone Europe/Zurich, in der CKW seine Daten meldet, ist auf diesem System nicht verfügbar."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "CKW-Energy-Optionen",
+        "description": "Alle Anfragen an CKW sind absichtlich langsam und zufällig verteilt. Die Grenzen jedes Feldes sind die sichersten erlaubten Werte.",
+        "data": {
+          "pause_min_seconds": "Kürzeste Pause zwischen zwei Anfragen",
+          "pause_max_seconds": "Längste Pause zwischen zwei Anfragen",
+          "daily_request_cap": "Datenanfragen pro 24 Stunden, höchstens",
+          "history_days": "Zu importierende Historie",
+          "backfill_gap_min_minutes": "Kürzester Abstand zwischen zwei Historienanfragen",
+          "backfill_gap_max_minutes": "Längster Abstand zwischen zwei Historienanfragen",
+          "overlap_days": "Letzte Tage, die täglich neu importiert werden",
+          "chunk_days": "Tage pro Anfrage",
+          "window_start": "Tägliche Aktualisierung: frühestens",
+          "window_end": "Tägliche Aktualisierung: spätestens"
+        },
+        "data_description": {
+          "pause_max_seconds": "Die tatsächliche Pause liegt zufällig zwischen der kürzesten und der längsten.",
+          "daily_request_cap": "Harte Obergrenze über beliebige 24 Stunden, gemeinsam für alle CKW-Einträge.",
+          "history_days": "Wie weit zurück nach der Einrichtung Historie geladen wird. 0 importiert keine Historie.",
+          "overlap_days": "CKW kann jüngere Werte korrigieren; diese Tage werden erneut abgerufen und überschrieben.",
+          "chunk_days": "Wird automatisch verkleinert, wenn CKW die Antwort als zu gross meldet.",
+          "window_end": "Die Aktualisierung läuft einmal täglich zu einer zufälligen Zeit zwischen den beiden."
+        }
+      }
+    },
+    "error": {
+      "pause_spread": "Die längste Pause muss mindestens 3 Sekunden über der kürzesten liegen.",
+      "gap_spread": "Der längste Abstand muss mindestens 2 Minuten über dem kürzesten liegen.",
+      "window_too_short": "Das Zeitfenster muss mindestens eine Stunde lang sein und nach seinem Beginn enden.",
+      "invalid_options": "Einige Werte fehlen oder sind ungültig."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_measurement": {
+        "name": "Letzte importierte Messung"
+      },
+      "last_day_energy": {
+        "name": "Energie des letzten vollständigen Tages"
+      },
+      "session_expires": {
+        "name": "Anmeldung läuft ab"
+      },
+      "requests_paused_until": {
+        "name": "Anfragen pausiert bis"
+      }
+    }
+  }
+}

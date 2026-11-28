@@ -1,0 +1,147 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "CKW Energy",
+        "description": "Choose how Home Assistant signs in to CKW. Both methods import the same data. See the [documentation]({docs_url}) for when to use which.",
+        "menu_options": {
+          "openenergy": "OpenEnergy (official API, needs a client ID from CKW)",
+          "portal": "myCKW portal login (unofficial, e-mail, password and SMS code)"
+        }
+      },
+      "openenergy": {
+        "title": "OpenEnergy client",
+        "description": "Enter the client ID that CKW issued to you for the OpenEnergy API. The client must allow the redirect URI `{redirect_uri}`. After submitting, a CKW login page opens in your browser. Details: [documentation]({docs_url}).",
+        "data": {
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        },
+        "data_description": {
+          "client_id": "The Keycloak client ID you received from CKW.",
+          "client_secret": "Leave empty if CKW gave you a public client without a secret."
+        }
+      },
+      "portal": {
+        "title": "myCKW portal login",
+        "description": "Enter the e-mail address and password of your myCKW account. Home Assistant signs in at CKW with them, slowly (each step waits a few seconds), and CKW then sends a code by SMS, which the next step asks for. The password is used once and not stored. This method is unofficial; see the [documentation]({docs_url}).{message}",
+        "data": {
+          "email": "E-mail address",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "Sign-in with Google or Apple is not supported.",
+          "password": "Not stored. Asked again when the session ends, about once a month."
+        }
+      },
+      "portal_code": {
+        "title": "Code from the SMS",
+        "description": "CKW accepted the password and should have sent a code by SMS to the phone number of your myCKW account. Enter it here. This step could not be tested before the first real login; if it fails, see the [documentation]({docs_url}).{message}",
+        "data": {
+          "code": "SMS code"
+        },
+        "data_description": {
+          "code": "Used once and not stored."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to CKW again",
+        "description": "The login session of {title} has ended. Check the client ID, then sign in again in the browser.",
+        "data": {
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        },
+        "data_description": {
+          "client_id": "Change this only if CKW issued you a new client ID.",
+          "client_secret": "Leave empty to keep the stored secret."
+        }
+      },
+      "portal_reauth": {
+        "title": "Sign in to myCKW again",
+        "description": "The login session of {title} has ended (CKW ends it about every 30 days). Enter the password for {email}; CKW then sends a new code by SMS.{message}",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Not stored."
+        }
+      },
+      "account_retry": {
+        "title": "Signed in, account not read yet",
+        "description": "The sign-in at CKW worked, but reading your account failed. Nothing has to be entered again: wait a moment, then submit to try the account lookup once more."
+      }
+    },
+    "error": {
+      "client_id_required": "Enter the client ID.",
+      "credentials_required": "Enter e-mail address and password.",
+      "code_required": "Enter the code from the SMS.",
+      "invalid_auth": "CKW did not accept the e-mail address or the password.",
+      "invalid_code": "CKW did not accept the code.",
+      "login_expired": "The login took too long and CKW ended it. Enter the password again to start over.",
+      "login_failed": "CKW ended the login with an error.",
+      "unexpected_page": "CKW showed a login page this integration does not know, and the login was stopped. The page's name is shown in brackets above.",
+      "cannot_connect": "CKW's login could not be reached. Try again later.",
+      "account_unreachable": "CKW did not answer the account lookup. Wait a moment, then submit to try again."
+    },
+    "abort": {
+      "already_configured": "This CKW account, or one of its metering points, is already set up.",
+      "wrong_account": "You signed in with a different CKW account than the one this entry belongs to.",
+      "no_meters": "CKW did not report any electricity meter for this account.",
+      "forbidden": "CKW refused the request (403). The client ID is probably not enabled for the OpenEnergy API. Requests are paused for several hours.",
+      "invalid_auth": "CKW did not accept the login.",
+      "rate_limited": "CKW's request quota is used up. Try again later.",
+      "cannot_connect": "Could not read the account from CKW. Try again later.",
+      "portal_forbidden": "CKW refused the request (403). Requests are paused for several hours; do not retry right away.",
+      "no_time_zone": "The time zone Europe/Zurich, in which CKW reports its data, is not available on this system."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "CKW Energy options",
+        "description": "All requests to CKW are deliberately slow and randomly spaced. The limits of each field are the safest values allowed.",
+        "data": {
+          "pause_min_seconds": "Shortest pause between two requests",
+          "pause_max_seconds": "Longest pause between two requests",
+          "daily_request_cap": "Data requests per 24 hours, at most",
+          "history_days": "History to import",
+          "backfill_gap_min_minutes": "Shortest gap between two history requests",
+          "backfill_gap_max_minutes": "Longest gap between two history requests",
+          "overlap_days": "Recent days to re-import every day",
+          "chunk_days": "Days per request",
+          "window_start": "Daily update: earliest time",
+          "window_end": "Daily update: latest time"
+        },
+        "data_description": {
+          "pause_max_seconds": "The actual pause is random between the shortest and the longest.",
+          "daily_request_cap": "Hard cap over any 24 hours, shared by all CKW entries.",
+          "history_days": "How far back to load history after setup. 0 imports no history.",
+          "overlap_days": "CKW may correct recent values; these days are fetched again and rewritten.",
+          "chunk_days": "Reduced automatically if CKW says the answer is too big.",
+          "window_end": "The update runs once a day at a random time between the two."
+        }
+      }
+    },
+    "error": {
+      "pause_spread": "The longest pause must be at least 3 seconds above the shortest.",
+      "gap_spread": "The longest gap must be at least 2 minutes above the shortest.",
+      "window_too_short": "The window must be at least one hour long and end after it starts.",
+      "invalid_options": "Some values are missing or invalid."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_measurement": {
+        "name": "Last imported measurement"
+      },
+      "last_day_energy": {
+        "name": "Energy of last complete day"
+      },
+      "session_expires": {
+        "name": "Login session expires"
+      },
+      "requests_paused_until": {
+        "name": "Requests paused until"
+      }
+    }
+  }
+}

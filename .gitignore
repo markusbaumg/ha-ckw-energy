@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Never commit captured traffic, tokens or account data
+*.har
+*.token
+secrets.*
+.env
+
+# A local Home Assistant for trying the integration out (Docker). Its
+# configuration holds tokens, the database and logs.
+/config/
+/ha-config/
+.storage/
+*.db
+*.db-shm
+*.db-wal
+*.log

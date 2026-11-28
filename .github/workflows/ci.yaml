@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, for what changes without a commit here: hassfest follows Home
+    # Assistant's development branch and may get new rules. Ruff and the test
+    # tools are pinned in uv.lock and the tests run on the fixed Home
+    # Assistant versions named below, so a new Home Assistant release is not
+    # tested until those versions are raised.
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --locked --only-group lint ruff check .
+      - run: uv run --locked --only-group lint ruff format --check .
+
+  test:
+    name: Pytest (Home Assistant 2026.10, as locked)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.14"
+      - run: uv sync --locked --group dev
+      - run: uv run pytest
+
+  test-target:
+    # The version the integration is made for. The test plugin has no release
+    # for it yet, so Home Assistant is swapped underneath the pinned one and
+    # tests/ha_newer.py is loaded first (see the README, Development).
+    name: Pytest (Home Assistant 2026.11)
+    runs-on: ubuntu-latest
+    env:
+      HA_VERSION: "2026.11.3"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.14"
+      - run: uv venv
+      - run: echo "homeassistant==${HA_VERSION}" > "${RUNNER_TEMP}/overrides.txt"
+      - run: uv pip install --group dev --override "${RUNNER_TEMP}/overrides.txt"
+      - run: .venv/bin/python -m pytest -p tests.ha_newer
+
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: home-assistant/actions/hassfest@master
